@@ -1,0 +1,6 @@
+include LICENSE
+include README.md
+recursive-include hdesign/static *
+recursive-include hdesign/templates *
+prune demo
+prune design-system
