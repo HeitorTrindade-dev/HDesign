@@ -2,7 +2,7 @@
 {% from "hdesign/components.html" import
   hd_button, hd_badge, hd_input, hd_select, hd_textarea, hd_checkbox, hd_switch,
   hd_dialog, hd_card, hd_media_card, hd_avatar, hd_stat_card, hd_alert,
-  hd_empty_state, hd_skeleton, hd_navbar
+  hd_empty_state, hd_skeleton, hd_navbar, hd_search, hd_pagination, hd_sidebar
 %}
 
 {% block title %}HDesign — Biblioteca Jinja2 + HTMX{% endblock %}
@@ -42,30 +42,24 @@
 {# ===================== TAB 1: MARKETPLACE & GROUPS ===================== #}
 <div data-panel-group="main" data-panel="cards" class="hd-stack-lg">
   <section class="hd-stack">
-    <div class="hd-between">
+    <div class="hd-between" style="flex-wrap: wrap;">
       <div>
         <h2 class="hd-h2">Cards de Marketplace (Produtos)</h2>
         <p class="hd-muted hd-text-sm">
-          Macro <code>hd_media_card</code> com foto 16:10, badge, preço e ação HTMX.
+          Macro <code>hd_media_card</code> + busca em tempo real com <code>hd_search</code> via HTMX.
         </p>
       </div>
-      {{ hd_badge("3 produtos", variant="neutral") }}
-    </div>
-    <div class="hd-grid-3">
-      {% for product in products %}
-        {{ hd_media_card(
-          title=product.title,
-          subtitle=product.subtitle,
-          description=product.description,
-          image_url=product.image_url,
-          badge=product.badge,
-          badge_variant=product.badge_variant,
-          price=product.price,
-          action_label="Adicionar",
-          action_variant="primary",
-          action_attrs='hx-post="/cart/' ~ product.id ~ '" hx-swap="none"'
+      <div style="width: min(18rem, 100%);">
+        {{ hd_search(
+          name="q",
+          placeholder="Buscar produto...",
+          hx_get="/products",
+          hx_target="#products-grid"
         ) }}
-      {% endfor %}
+      </div>
+    </div>
+    <div id="products-grid">
+      {% include "partials/products_grid.html" %}
     </div>
   </section>
 
@@ -225,6 +219,31 @@
           {{ hd_skeleton(height="0.875rem", width="55%") }}
           {{ hd_skeleton(height="0.75rem", width="85%") }}
         </div>
+      </div>
+    </div>
+  {% endcall %}
+
+  {% call hd_card(
+    title="Sidebar & Paginação",
+    description="Macros hd_sidebar (para dashboards) e hd_pagination (links ou HTMX).",
+    class_name="hd-span-full"
+  ) %}
+    <div class="hd-shell">
+      {{ hd_sidebar(
+        title="Painel",
+        links=[
+          {"label": "Visão geral", "href": "#hd-main", "active": true},
+          {"label": "Produtos", "href": "#hd-main", "badge": "12"},
+          {"label": "Grupos", "href": "#hd-main", "badge": "3", "badge_variant": "accent"},
+          {"label": "Configurações", "href": "#hd-main"}
+        ],
+        footer_text="HDesign v0.3.0"
+      ) }}
+      <div class="hd-stack">
+        <p class="hd-muted hd-text-sm">
+          Use <code>.hd-shell</code> com <code>hd_sidebar(...)</code> para criar painéis com menu lateral responsivo.
+        </p>
+        {{ hd_pagination(page=2, total_pages=5, base_url="/") }}
       </div>
     </div>
   {% endcall %}

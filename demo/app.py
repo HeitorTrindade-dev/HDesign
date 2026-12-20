@@ -177,6 +177,24 @@ async def delete_task(request: Request, task_id: int):
     )
 
 
+@app.get("/products", response_class=HTMLResponse)
+async def search_products(request: Request, q: str = ""):
+    term = q.strip().lower()
+    filtered = [
+        p
+        for p in PRODUCTS
+        if not term
+        or term in p["title"].lower()
+        or term in p["subtitle"].lower()
+        or term in p["description"].lower()
+    ]
+    return templates.TemplateResponse(
+        request,
+        "partials/products_grid.html",
+        {"products": filtered},
+    )
+
+
 @app.post("/cart/{product_id}", response_class=HTMLResponse)
 async def add_to_cart(product_id: int):
     product = next((p for p in PRODUCTS if p["id"] == product_id), None)

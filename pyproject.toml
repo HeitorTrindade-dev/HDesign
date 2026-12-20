@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hdesign"
-version = "0.2.0"
-description = "Minimalist Design System (Dark-first + Light mode) for Python, FastAPI, Jinja2 and HTMX."
+version = "0.3.0"
+description = "Minimalist Design System (Dark-first + Light mode) for Python, FastAPI, Flask, Jinja2 and HTMX."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -16,6 +16,7 @@ authors = [
 keywords = [
   "design-system",
   "fastapi",
+  "flask",
   "jinja2",
   "htmx",
   "ui",
@@ -26,6 +27,7 @@ classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Web Environment",
   "Framework :: FastAPI",
+  "Framework :: Flask",
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -34,7 +36,6 @@ classifiers = [
   "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
-  "fastapi>=0.115.0",
   "jinja2>=3.1.4",
 ]
 
@@ -44,9 +45,18 @@ Repository = "https://github.com/HeitorTrindade-dev/HDesign"
 Issues = "https://github.com/HeitorTrindade-dev/HDesign/issues"
 
 [project.optional-dependencies]
+fastapi = ["fastapi>=0.115.0"]
+flask = ["flask>=3.0.0"]
 demo = [
+  "fastapi>=0.115.0",
   "uvicorn[standard]>=0.32.0",
   "python-multipart>=0.0.12",
+]
+dev = [
+  "fastapi>=0.115.0",
+  "python-multipart>=0.0.12",
+  "pytest>=8.0.0",
+  "httpx>=0.27.0",
 ]
 
 [tool.setuptools.packages.find]
@@ -54,3 +64,6 @@ include = ["hdesign*"]
 
 [tool.setuptools.package-data]
 hdesign = ["static/*", "templates/hdesign/*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

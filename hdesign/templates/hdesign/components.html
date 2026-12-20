@@ -363,3 +363,84 @@
   </div>
 </header>
 {%- endmacro %}
+
+{% macro hd_search(name="q", value="", placeholder="Buscar...", hx_get="", hx_target="", hx_swap="innerHTML", delay_ms=300, label="", id="", attrs="") -%}
+{% set field_id = id or ('hd-search-' ~ name) %}
+<div class="hd-field">
+  {% if label %}<label class="hd-label" for="{{ field_id }}">{{ label }}</label>{% endif %}
+  <div class="hd-search-wrap">
+    <span class="hd-search-icon" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+    </span>
+    <input
+      id="{{ field_id }}"
+      name="{{ name }}"
+      type="search"
+      value="{{ value }}"
+      placeholder="{{ placeholder }}"
+      class="hd-input hd-search-input"
+      {% if hx_get %}
+        hx-get="{{ hx_get }}"
+        hx-trigger="input changed delay:{{ delay_ms }}ms, search"
+        {% if hx_target %}hx-target="{{ hx_target }}"{% endif %}
+        hx-swap="{{ hx_swap }}"
+      {% endif %}
+      {{ attrs | safe }}
+    />
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro hd_pagination(page, total_pages, base_url="", hx_target="", hx_swap="innerHTML") -%}
+<nav class="hd-pagination" aria-label="Paginação">
+  <span class="hd-pagination-info">Página {{ page }} de {{ total_pages }}</span>
+  <div class="hd-row" style="gap: 0.5rem;">
+    {% set prev_page = page - 1 %}
+    {% set next_page = page + 1 %}
+    {% if page > 1 %}
+      {% if hx_target %}
+        {{ hd_button("Anterior", variant="outline", size="sm", attrs='hx-get="' ~ base_url ~ '?page=' ~ prev_page ~ '" hx-target="' ~ hx_target ~ '" hx-swap="' ~ hx_swap ~ '"') }}
+      {% else %}
+        <a href="{{ base_url }}?page={{ prev_page }}" class="hd-btn hd-btn-outline hd-btn-sm">Anterior</a>
+      {% endif %}
+    {% else %}
+      {{ hd_button("Anterior", variant="outline", size="sm", attrs="disabled") }}
+    {% endif %}
+
+    {% if page < total_pages %}
+      {% if hx_target %}
+        {{ hd_button("Próxima", variant="outline", size="sm", attrs='hx-get="' ~ base_url ~ '?page=' ~ next_page ~ '" hx-target="' ~ hx_target ~ '" hx-swap="' ~ hx_swap ~ '"') }}
+      {% else %}
+        <a href="{{ base_url }}?page={{ next_page }}" class="hd-btn hd-btn-outline hd-btn-sm">Próxima</a>
+      {% endif %}
+    {% else %}
+      {{ hd_button("Próxima", variant="outline", size="sm", attrs="disabled") }}
+    {% endif %}
+  </div>
+</nav>
+{%- endmacro %}
+
+{% macro hd_sidebar(title="", links=[], footer_text="") -%}
+<aside class="hd-sidebar" aria-label="{{ title or 'Menu lateral' }}">
+  {% if title %}<div class="hd-h2">{{ title }}</div>{% endif %}
+  <nav class="hd-sidebar-nav">
+    {% for link in links %}
+      <a
+        href="{{ link.href }}"
+        class="hd-sidebar-link"
+        {% if link.get('active') %}aria-current="page"{% endif %}
+        {% if link.get('attrs') %}{{ link.attrs | safe }}{% endif %}
+      >
+        <span>{{ link.label }}</span>
+        {% if link.get('badge') %}{{ hd_badge(link.badge, variant=link.get('badge_variant', 'neutral')) }}{% endif %}
+      </a>
+    {% endfor %}
+  </nav>
+  {% if footer_text %}
+    <div class="hd-sidebar-footer">{{ footer_text }}</div>
+  {% endif %}
+</aside>
+{%- endmacro %}

@@ -20,7 +20,16 @@
     />
     <link rel="stylesheet" href="{{ hdesign_static }}/tokens.css" />
     <link rel="stylesheet" href="{{ hdesign_static }}/hdesign.css" />
-    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    {% if hdesign_accent %}
+    <style>
+      :root, .dark, .light {
+        --hd-accent: {{ hdesign_accent }};
+        --hd-accent-hover: {{ hdesign_accent_hover or hdesign_accent }};
+        --hd-accent-subtle: color-mix(in srgb, {{ hdesign_accent }} 14%, transparent);
+      }
+    </style>
+    {% endif %}
+    <script src="{{ hdesign_static }}/htmx.min.js" defer></script>
     <script src="{{ hdesign_static }}/hdesign.js" defer></script>
     {% block head %}{% endblock %}
   </head>

@@ -1,0 +1,25 @@
+{% from "hdesign/components.html" import hd_media_card, hd_empty_state %}
+
+{% if products %}
+<div class="hd-grid-3">
+  {% for product in products %}
+    {{ hd_media_card(
+      title=product.title,
+      subtitle=product.subtitle,
+      description=product.description,
+      image_url=product.image_url,
+      badge=product.badge,
+      badge_variant=product.badge_variant,
+      price=product.price,
+      action_label="Adicionar",
+      action_variant="primary",
+      action_attrs='hx-post="/cart/' ~ product.id ~ '" hx-swap="none"'
+    ) }}
+  {% endfor %}
+</div>
+{% else %}
+  {{ hd_empty_state(
+    title="Nenhum produto encontrado",
+    description="Tente buscar por teclado, monitor ou headset."
+  ) }}
+{% endif %}
