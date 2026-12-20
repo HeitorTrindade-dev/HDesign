@@ -1,0 +1,300 @@
+{% extends "hdesign/base.html" %}
+{% from "hdesign/components.html" import
+  hd_button, hd_badge, hd_input, hd_select, hd_textarea, hd_checkbox, hd_switch,
+  hd_dialog, hd_card, hd_media_card, hd_avatar, hd_stat_card, hd_alert,
+  hd_empty_state, hd_skeleton, hd_navbar
+%}
+
+{% block title %}HDesign — Biblioteca Jinja2 + HTMX{% endblock %}
+
+{% block header %}
+{% call hd_navbar(brand="HDesign", badge="Jinja2 + HTMX") %}
+  <div class="hd-tabs" role="tablist">
+    <button type="button" class="hd-tab" role="tab" aria-selected="true"
+      data-tab-group="main" data-tab="cards" onclick="HDesign.selectTab('main', 'cards')">
+      Cards
+    </button>
+    <button type="button" class="hd-tab" role="tab" aria-selected="false"
+      data-tab-group="main" data-tab="crud" onclick="HDesign.selectTab('main', 'crud')">
+      CRUD HTMX
+    </button>
+    <button type="button" class="hd-tab" role="tab" aria-selected="false"
+      data-tab-group="main" data-tab="components" onclick="HDesign.selectTab('main', 'components')">
+      Componentes
+    </button>
+    <button type="button" class="hd-tab" role="tab" aria-selected="false"
+      data-tab-group="main" data-tab="tokens" onclick="HDesign.selectTab('main', 'tokens')">
+      Tokens
+    </button>
+  </div>
+{% endcall %}
+{% endblock %}
+
+{% block content %}
+<section class="hd-stack-sm" style="margin-bottom: 2.25rem;">
+  <h1 class="hd-h1">Biblioteca visual minimalista para Python, Jinja2 e HTMX.</h1>
+  <p class="hd-muted hd-prose">
+    Zero Node, zero build JS. Tokens semânticos em CSS puro e macros Jinja2 prontas para
+    marketplaces, comunidades/grupos, dashboards e CRUDs direto no seu backend Python.
+  </p>
+</section>
+
+{# ===================== TAB 1: MARKETPLACE & GROUPS ===================== #}
+<div data-panel-group="main" data-panel="cards" class="hd-stack-lg">
+  <section class="hd-stack">
+    <div class="hd-between">
+      <div>
+        <h2 class="hd-h2">Cards de Marketplace (Produtos)</h2>
+        <p class="hd-muted hd-text-sm">
+          Macro <code>hd_media_card</code> com foto 16:10, badge, preço e ação HTMX.
+        </p>
+      </div>
+      {{ hd_badge("3 produtos", variant="neutral") }}
+    </div>
+    <div class="hd-grid-3">
+      {% for product in products %}
+        {{ hd_media_card(
+          title=product.title,
+          subtitle=product.subtitle,
+          description=product.description,
+          image_url=product.image_url,
+          badge=product.badge,
+          badge_variant=product.badge_variant,
+          price=product.price,
+          action_label="Adicionar",
+          action_variant="primary",
+          action_attrs='hx-post="/cart/' ~ product.id ~ '" hx-swap="none"'
+        ) }}
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr class="hd-divider" />
+
+  <section class="hd-stack">
+    <div class="hd-between">
+      <div>
+        <h2 class="hd-h2">Cards de Grupos (Comunidades com foto)</h2>
+        <p class="hd-muted hd-text-sm">
+          Mesma macro <code>hd_media_card</code> com foto/fallback, pilha de avatares e botão Entrar/Sair ao vivo via HTMX.
+        </p>
+      </div>
+      {{ hd_badge("HTMX ao vivo", variant="success", dot=true) }}
+    </div>
+    <div id="groups-grid">
+      {% include "partials/groups_grid.html" %}
+    </div>
+  </section>
+
+  <hr class="hd-divider" />
+
+  <section class="hd-stack">
+    <div>
+      <h2 class="hd-h2">Métricas de Dashboard</h2>
+      <p class="hd-muted hd-text-sm">Macro <code>hd_stat_card</code> para KPIs e resumos numéricos.</p>
+    </div>
+    <div class="hd-grid-3">
+      {{ hd_stat_card(label="Vendas hoje", value="R$ 4.820", delta="+14%", delta_variant="success") }}
+      {{ hd_stat_card(label="Membros ativos", value="608", delta="+23", delta_variant="accent") }}
+      {{ hd_stat_card(label="Taxa de erro", value="0.12%", delta="Estável", delta_variant="neutral") }}
+    </div>
+  </section>
+</div>
+
+{# ===================== TAB 2: LIVE HTMX CRUD ===================== #}
+<div data-panel-group="main" data-panel="crud" class="hd-stack-lg" hidden>
+  {% call hd_card(
+    title="Nova tarefa (CRUD real com FastAPI + HTMX)",
+    description="Envia POST /tasks e atualiza só a tabela abaixo sem recarregar a página.",
+    badge="Sem reload",
+    badge_variant="success"
+  ) %}
+    <form
+      hx-post="/tasks"
+      hx-target="#task-list"
+      hx-swap="innerHTML"
+      hx-on::after-request="if(event.detail.successful) this.reset()"
+    >
+      <div class="hd-grid-2" style="gap: 1rem; align-items: end;">
+        {{ hd_input(
+          name="title",
+          label="Nome da tarefa",
+          placeholder="Ex: Criar endpoint de login",
+          required=true
+        ) }}
+        <div class="hd-row" style="align-items: end; flex-wrap: nowrap;">
+          {{ hd_select(
+            name="priority",
+            label="Prioridade",
+            selected="media",
+            options=[
+              {"value": "alta", "label": "Alta"},
+              {"value": "media", "label": "Média"},
+              {"value": "baixa", "label": "Baixa"}
+            ]
+          ) }}
+          {{ hd_button("Adicionar", variant="primary", type="submit") }}
+        </div>
+      </div>
+    </form>
+  {% endcall %}
+
+  <div id="task-list">
+    {% include "partials/task_list.html" %}
+  </div>
+</div>
+
+{# ===================== TAB 3: COMPONENTS ===================== #}
+<div data-panel-group="main" data-panel="components" class="hd-grid-2" hidden>
+  {% call hd_card(title="Buttons", description="Macro hd_button(label, variant, size, attrs)") %}
+    <div class="hd-row">
+      {{ hd_button("Primary", variant="primary") }}
+      {{ hd_button("Secondary", variant="secondary") }}
+      {{ hd_button("Outline", variant="outline") }}
+      {{ hd_button("Ghost", variant="ghost") }}
+      {{ hd_button("Danger", variant="danger") }}
+    </div>
+  {% endcall %}
+
+  {% call hd_card(title="Badges & Avatars", description="Macros hd_badge e hd_avatar") %}
+    <div class="hd-stack">
+      <div class="hd-row">
+        {{ hd_badge("Rascunho", variant="neutral") }}
+        {{ hd_badge("Em progresso", variant="accent", dot=true) }}
+        {{ hd_badge("Publicado", variant="success", dot=true) }}
+        {{ hd_badge("Pendente", variant="warning", dot=true) }}
+        {{ hd_badge("Erro", variant="danger", dot=true) }}
+      </div>
+      <div class="hd-row">
+        {{ hd_avatar("Heitor Silva", size="sm") }}
+        {{ hd_avatar("Ana Costa", size="md") }}
+        {{ hd_avatar("Lucas Dias", size="lg") }}
+        <div class="hd-avatar-group">
+          {{ hd_avatar("Heitor Silva", size="sm") }}
+          {{ hd_avatar("Ana Costa", size="sm") }}
+          {{ hd_avatar("Lucas Dias", size="sm") }}
+        </div>
+      </div>
+    </div>
+  {% endcall %}
+
+  {% call hd_card(title="Inputs & Select", description="Macros hd_input e hd_select") %}
+    <div class="hd-stack">
+      {{ hd_input(name="demo_email", label="E-mail", value="heitor@invalido", error="Informe um e-mail válido.") }}
+      {{ hd_select(
+        name="demo_env",
+        label="Ambiente",
+        selected="prod",
+        hint="Usado no deploy automático.",
+        options=[
+          {"value": "prod", "label": "Produção (main)"},
+          {"value": "staging", "label": "Staging (develop)"}
+        ]
+      ) }}
+    </div>
+  {% endcall %}
+
+  {% call hd_card(title="Textarea, Checkbox & Switch", description="Macros hd_textarea, hd_checkbox e hd_switch") %}
+    <div class="hd-stack">
+      {{ hd_textarea(name="demo_notes", label="Observações", placeholder="Escreva detalhes da release...") }}
+      {{ hd_checkbox(name="demo_notify", label="Notificar equipe", description="Envia resumo após salvar.", checked=true) }}
+      {{ hd_switch(name="demo_auto", label="Deploy automático", description="Publica ao dar push na main.", checked=true) }}
+    </div>
+  {% endcall %}
+
+  {% call hd_card(title="Alerts", description="Macro hd_alert para avisos inline em páginas e forms") %}
+    <div class="hd-stack-sm">
+      {{ hd_alert("Sincronização ativa", "Seus dados são salvos automaticamente.", variant="info") }}
+      {{ hd_alert("Deploy concluído", "Versão 0.2 publicada com sucesso.", variant="success") }}
+      {{ hd_alert("Atenção ao limite", "Você já usou 85% da cota mensal.", variant="warning") }}
+      {{ hd_alert("Falha na autenticação", "Verifique sua chave de API.", variant="danger") }}
+    </div>
+  {% endcall %}
+
+  {% call hd_card(title="Empty State & Skeleton", description="Macros hd_empty_state e hd_skeleton") %}
+    <div class="hd-stack">
+      {{ hd_empty_state(
+        title="Nenhum item encontrado",
+        description="Tente limpar os filtros ou cadastrar um novo registro.",
+        action_label="Criar novo",
+        action_attrs='onclick="HDesign.toast({title:\'Ação disparada\', variant:\'accent\'})"'
+      ) }}
+      <div class="hd-row" style="align-items: center;">
+        {{ hd_skeleton(height="2.25rem", width="2.25rem", circle=true) }}
+        <div class="hd-stack-sm" style="flex: 1;">
+          {{ hd_skeleton(height="0.875rem", width="55%") }}
+          {{ hd_skeleton(height="0.75rem", width="85%") }}
+        </div>
+      </div>
+    </div>
+  {% endcall %}
+
+  {% call hd_card(
+    title="Dialog nativo & Toast",
+    description="Modal nativo <dialog> e toasts disparáveis pelo JS ou direto do Python via HX-Trigger.",
+    class_name="hd-span-full"
+  ) %}
+    <div class="hd-row">
+      {{ hd_button("Abrir dialog", variant="secondary", attrs='onclick="HDesign.openDialog(\'demo-dialog\')"') }}
+      {{ hd_button("Toast sucesso", variant="outline", attrs='onclick="HDesign.toast({title:\'Salvo com sucesso\', description:\'Alterações gravadas no banco.\', variant:\'success\'})"') }}
+      {{ hd_button("Toast erro", variant="outline", attrs='onclick="HDesign.toast({title:\'Erro de validação\', description:\'Verifique os campos obrigatórios.\', variant:\'danger\'})"') }}
+    </div>
+  {% endcall %}
+</div>
+
+{# ===================== TAB 4: TOKENS ===================== #}
+<div data-panel-group="main" data-panel="tokens" class="hd-stack-lg" hidden>
+  <section class="hd-stack">
+    <div>
+      <h2 class="hd-h2">Paleta semântica</h2>
+      <p class="hd-muted hd-text-sm">Clique em qualquer cor para copiar a variável CSS.</p>
+    </div>
+    <div class="hd-grid-3">
+      {% for token in tokens %}
+      <button type="button" class="hd-swatch" onclick="HDesign.copyToken('{{ token.css_var }}')">
+        <span class="hd-swatch-chip" style="background-color: var({{ token.css_var }});" aria-hidden="true"></span>
+        <span style="min-width: 0; flex: 1;">
+          <strong style="font-weight: 500;">{{ token.name }}</strong>
+          <span class="hd-mono hd-text-xs hd-muted" style="display: block; margin-top: 2px;">{{ token.css_var }}</span>
+          <span class="hd-mono hd-text-xs hd-subtle" style="display: block;">{{ token.hex }}</span>
+        </span>
+      </button>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="hd-stack">
+    <h2 class="hd-h2">Tipografia</h2>
+    {% call hd_card() %}
+      <div class="hd-stack" style="padding-top: 1.25rem;">
+        <div>
+          <span class="hd-mono hd-text-xs hd-subtle">Display / IBM Plex Sans / Semibold</span>
+          <p class="hd-h1" style="margin-top: 0.25rem;">Clareza antes de decoração.</p>
+        </div>
+        <hr class="hd-divider" />
+        <div>
+          <span class="hd-mono hd-text-xs hd-subtle">Body / 14px / IBM Plex Sans</span>
+          <p class="hd-muted hd-prose" style="margin-top: 0.25rem;">
+            Textos mantêm largura confortável e contraste validado em modo escuro e claro.
+          </p>
+        </div>
+        <hr class="hd-divider" />
+        <div>
+          <span class="hd-mono hd-text-xs hd-subtle">Mono / JetBrains Mono</span>
+          <p class="hd-mono" style="margin-top: 0.25rem;">templates = configure_hdesign(app, "templates")</p>
+        </div>
+      </div>
+    {% endcall %}
+  </section>
+</div>
+
+{% call hd_dialog("demo-dialog", "Confirmar exclusão?", "Esta ação não pode ser desfeita.") %}
+  <p class="hd-muted" style="margin-bottom: 1.25rem;">
+    Este modal usa o elemento <code>&lt;dialog&gt;</code> nativo do HTML — fecha com <kbd>Esc</kbd> ou clique fora.
+  </p>
+  <div class="hd-row" style="justify-content: flex-end;">
+    {{ hd_button("Cancelar", variant="ghost", attrs='onclick="HDesign.closeDialog(\'demo-dialog\')"') }}
+    {{ hd_button("Confirmar", variant="danger", attrs='onclick="HDesign.closeDialog(\'demo-dialog\'); HDesign.toast({title:\'Item excluído\', variant:\'danger\'})"') }}
+  </div>
+{% endcall %}
+{% endblock %}

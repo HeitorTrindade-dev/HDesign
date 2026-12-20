@@ -1,0 +1,20 @@
+{% from "hdesign/components.html" import hd_media_card %}
+
+<div class="hd-grid-3">
+  {% for group in groups %}
+    {{ hd_media_card(
+      title=group.title,
+      subtitle=group.subtitle,
+      description=group.description,
+      image_url=group.image_url,
+      fallback_text=group.get('fallback_text', ''),
+      badge="Membro" if group.joined else "",
+      badge_variant="success",
+      members=group.members,
+      meta=group.members_count ~ " membros",
+      action_label="Sair" if group.joined else "Entrar",
+      action_variant="outline" if group.joined else "primary",
+      action_attrs='hx-post="/groups/' ~ group.id ~ '/toggle" hx-target="#groups-grid" hx-swap="innerHTML"'
+    ) }}
+  {% endfor %}
+</div>

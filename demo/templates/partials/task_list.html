@@ -1,0 +1,62 @@
+{% from "hdesign/components.html" import hd_badge, hd_button, hd_empty_state %}
+
+{% if tasks %}
+<div class="hd-table-wrap">
+  <table class="hd-table">
+    <thead>
+      <tr>
+        <th>Tarefa</th>
+        <th>Prioridade</th>
+        <th>Status</th>
+        <th style="text-align: right;">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td style="{% if task.done %}text-decoration: line-through; color: var(--hd-fg-muted);{% endif %}">
+          {{ task.title }}
+        </td>
+        <td>
+          {% if task.priority == "alta" %}
+            {{ hd_badge("Alta", variant="danger") }}
+          {% elif task.priority == "media" %}
+            {{ hd_badge("Média", variant="warning") }}
+          {% else %}
+            {{ hd_badge("Baixa", variant="neutral") }}
+          {% endif %}
+        </td>
+        <td>
+          {% if task.done %}
+            {{ hd_badge("Concluída", variant="success", dot=true) }}
+          {% else %}
+            {{ hd_badge("Aberta", variant="accent", dot=true) }}
+          {% endif %}
+        </td>
+        <td style="text-align: right;">
+          <div class="hd-row" style="justify-content: flex-end; gap: 0.375rem;">
+            {{ hd_button(
+              "Reabrir" if task.done else "Concluir",
+              variant="secondary",
+              size="sm",
+              attrs='hx-post="/tasks/' ~ task.id ~ '/toggle" hx-target="#task-list" hx-swap="innerHTML"'
+            ) }}
+            {{ hd_button(
+              "Excluir",
+              variant="ghost",
+              size="sm",
+              attrs='hx-delete="/tasks/' ~ task.id ~ '" hx-target="#task-list" hx-swap="innerHTML" style="color: var(--hd-danger);"'
+            ) }}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  {{ hd_empty_state(
+    title="Nenhuma tarefa cadastrada",
+    description="Use o formulário acima para adicionar sua primeira tarefa via HTMX."
+  ) }}
+{% endif %}

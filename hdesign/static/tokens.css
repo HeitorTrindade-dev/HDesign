@@ -1,0 +1,110 @@
+/* ==========================================================================
+   HDesign — Design Tokens (3-layer: Primitive -> Semantic -> Component)
+   Theme: Minimalist Swiss / Linear — Dark-first with Light mode support
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --hd-font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --hd-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing rhythm (4px base) */
+  --hd-space-1: 0.25rem;
+  --hd-space-2: 0.5rem;
+  --hd-space-3: 0.75rem;
+  --hd-space-4: 1rem;
+  --hd-space-5: 1.25rem;
+  --hd-space-6: 1.5rem;
+  --hd-space-8: 2rem;
+  --hd-space-10: 2.5rem;
+
+  /* Radii */
+  --hd-radius-sm: 0.375rem;
+  --hd-radius-md: 0.5rem;
+  --hd-radius-lg: 0.75rem;
+  --hd-radius-full: 9999px;
+
+  /* Motion */
+  --hd-duration-fast: 120ms;
+  --hd-duration-base: 180ms;
+  --hd-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Focus ring */
+  --hd-ring-width: 2px;
+  --hd-ring-offset: 2px;
+}
+
+/* Dark Theme (Default) */
+:root,
+.dark {
+  color-scheme: dark;
+
+  --hd-bg: #0b0c0e;
+  --hd-surface: #121418;
+  --hd-surface-elevated: #181b21;
+  --hd-surface-muted: #1e222a;
+
+  --hd-border: #252932;
+  --hd-border-strong: #363c49;
+
+  --hd-fg: #f3f4f6;
+  --hd-fg-muted: #9ca3af;
+  --hd-fg-subtle: #6b7280;
+
+  --hd-accent: #5e7ce2;
+  --hd-accent-hover: #718df0;
+  --hd-accent-fg: #ffffff;
+  --hd-accent-subtle: rgba(94, 124, 226, 0.14);
+
+  --hd-success: #34d399;
+  --hd-success-subtle: rgba(52, 211, 153, 0.12);
+
+  --hd-warning: #fbbf24;
+  --hd-warning-subtle: rgba(251, 191, 36, 0.12);
+
+  --hd-danger: #f87171;
+  --hd-danger-solid: #dc2626;
+  --hd-danger-hover: #ef4444;
+  --hd-danger-subtle: rgba(248, 113, 113, 0.12);
+
+  --hd-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --hd-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.48);
+  --hd-scrim: rgba(4, 5, 7, 0.72);
+}
+
+/* Light Theme */
+.light {
+  color-scheme: light;
+
+  --hd-bg: #fafafb;
+  --hd-surface: #ffffff;
+  --hd-surface-elevated: #ffffff;
+  --hd-surface-muted: #f2f4f7;
+
+  --hd-border: #e4e7ec;
+  --hd-border-strong: #cbd5e1;
+
+  --hd-fg: #111318;
+  --hd-fg-muted: #525866;
+  --hd-fg-subtle: #717a8c;
+
+  --hd-accent: #3b5bdb;
+  --hd-accent-hover: #314ec7;
+  --hd-accent-fg: #ffffff;
+  --hd-accent-subtle: rgba(59, 91, 219, 0.1);
+
+  --hd-success: #059669;
+  --hd-success-subtle: rgba(5, 150, 105, 0.1);
+
+  --hd-warning: #b45309;
+  --hd-warning-subtle: rgba(180, 83, 9, 0.1);
+
+  --hd-danger: #dc2626;
+  --hd-danger-solid: #dc2626;
+  --hd-danger-hover: #b91c1c;
+  --hd-danger-subtle: rgba(220, 38, 38, 0.1);
+
+  --hd-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --hd-shadow-md: 0 8px 24px rgba(16, 24, 40, 0.08);
+  --hd-scrim: rgba(17, 19, 24, 0.48);
+}

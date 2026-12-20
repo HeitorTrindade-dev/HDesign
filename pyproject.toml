@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hdesign"
+version = "0.2.0"
+description = "Minimalist Design System for Python (FastAPI + Jinja2 + HTMX)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "jinja2>=3.1.4",
+]
+
+[project.optional-dependencies]
+demo = [
+  "uvicorn[standard]>=0.32.0",
+  "python-multipart>=0.0.12",
+]
+
+[tool.setuptools.packages.find]
+include = ["hdesign*"]
+
+[tool.setuptools.package-data]
+hdesign = ["static/*", "templates/hdesign/*"]

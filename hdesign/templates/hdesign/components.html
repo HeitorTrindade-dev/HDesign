@@ -1,0 +1,365 @@
+{# ==========================================================================
+   HDesign — Jinja2 Component Macros (Zero JS build, HTMX-first)
+   Usage: {% from "hdesign/components.html" import hd_button, hd_input, ... %}
+   ========================================================================== #}
+
+{% macro hd_button(label, variant="primary", size="md", type="button", attrs="", class_name="") -%}
+<button
+  type="{{ type }}"
+  class="hd-btn hd-btn-{{ variant }}{% if size != 'md' %} hd-btn-{{ size }}{% endif %}{% if class_name %} {{ class_name }}{% endif %}"
+  {{ attrs | safe }}
+>
+  {{ label }}
+</button>
+{%- endmacro %}
+
+{% macro hd_badge(label, variant="neutral", dot=false, class_name="") -%}
+<span class="hd-badge hd-badge-{{ variant }}{% if class_name %} {{ class_name }}{% endif %}">
+  {% if dot %}<span class="hd-badge-dot" aria-hidden="true"></span>{% endif %}
+  {{ label }}
+</span>
+{%- endmacro %}
+
+{% macro hd_input(name, label="", type="text", value="", placeholder="", hint="", error="", required=false, id="", attrs="") -%}
+{% set field_id = id or ('hd-' ~ name) %}
+<div class="hd-field">
+  {% if label %}
+    <label class="hd-label" for="{{ field_id }}">{{ label }}</label>
+  {% endif %}
+  <input
+    id="{{ field_id }}"
+    name="{{ name }}"
+    type="{{ type }}"
+    value="{{ value }}"
+    placeholder="{{ placeholder }}"
+    class="hd-input"
+    {% if required %}required{% endif %}
+    {% if error %}aria-invalid="true" aria-describedby="{{ field_id }}-msg"{% elif hint %}aria-describedby="{{ field_id }}-msg"{% endif %}
+    {{ attrs | safe }}
+  />
+  {% if error %}
+    <p id="{{ field_id }}-msg" class="hd-error-text" role="alert">{{ error }}</p>
+  {% elif hint %}
+    <p id="{{ field_id }}-msg" class="hd-hint">{{ hint }}</p>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro hd_select(name, options, label="", selected="", placeholder="", hint="", error="", required=false, id="", attrs="") -%}
+{% set field_id = id or ('hd-' ~ name) %}
+<div class="hd-field">
+  {% if label %}
+    <label class="hd-label" for="{{ field_id }}">{{ label }}</label>
+  {% endif %}
+  <div class="hd-select-wrap">
+    <select
+      id="{{ field_id }}"
+      name="{{ name }}"
+      class="hd-select"
+      {% if required %}required{% endif %}
+      {% if error %}aria-invalid="true" aria-describedby="{{ field_id }}-msg"{% elif hint %}aria-describedby="{{ field_id }}-msg"{% endif %}
+      {{ attrs | safe }}
+    >
+      {% if placeholder %}
+        <option value="" disabled {% if not selected %}selected{% endif %}>{{ placeholder }}</option>
+      {% endif %}
+      {% for opt in options %}
+        <option value="{{ opt.value }}" {% if opt.value == selected %}selected{% endif %}>{{ opt.label }}</option>
+      {% endfor %}
+    </select>
+    <span class="hd-select-chevron" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    </span>
+  </div>
+  {% if error %}
+    <p id="{{ field_id }}-msg" class="hd-error-text" role="alert">{{ error }}</p>
+  {% elif hint %}
+    <p id="{{ field_id }}-msg" class="hd-hint">{{ hint }}</p>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro hd_textarea(name, label="", value="", placeholder="", hint="", error="", rows=3, required=false, id="", attrs="") -%}
+{% set field_id = id or ('hd-' ~ name) %}
+<div class="hd-field">
+  {% if label %}
+    <label class="hd-label" for="{{ field_id }}">{{ label }}</label>
+  {% endif %}
+  <textarea
+    id="{{ field_id }}"
+    name="{{ name }}"
+    rows="{{ rows }}"
+    placeholder="{{ placeholder }}"
+    class="hd-textarea"
+    {% if required %}required{% endif %}
+    {% if error %}aria-invalid="true" aria-describedby="{{ field_id }}-msg"{% elif hint %}aria-describedby="{{ field_id }}-msg"{% endif %}
+    {{ attrs | safe }}
+  >{{ value }}</textarea>
+  {% if error %}
+    <p id="{{ field_id }}-msg" class="hd-error-text" role="alert">{{ error }}</p>
+  {% elif hint %}
+    <p id="{{ field_id }}-msg" class="hd-hint">{{ hint }}</p>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro hd_checkbox(name, label, description="", checked=false, value="true", id="", attrs="") -%}
+{% set field_id = id or ('hd-' ~ name) %}
+<label class="hd-check-label" for="{{ field_id }}">
+  <input
+    id="{{ field_id }}"
+    name="{{ name }}"
+    type="checkbox"
+    value="{{ value }}"
+    class="hd-checkbox"
+    {% if checked %}checked{% endif %}
+    {{ attrs | safe }}
+  />
+  <span class="hd-stack-sm" style="gap: 0.125rem;">
+    <span class="hd-label">{{ label }}</span>
+    {% if description %}<span class="hd-hint">{{ description }}</span>{% endif %}
+  </span>
+</label>
+{%- endmacro %}
+
+{% macro hd_switch(name, label, description="", checked=false, id="", attrs="") -%}
+{% set field_id = id or ('hd-' ~ name) %}
+<div class="hd-switch-row">
+  <div class="hd-stack-sm" style="gap: 0.125rem;">
+    <label class="hd-label" for="{{ field_id }}" style="cursor:pointer;">{{ label }}</label>
+    {% if description %}<span class="hd-hint">{{ description }}</span>{% endif %}
+  </div>
+  <input
+    id="{{ field_id }}"
+    name="{{ name }}"
+    type="checkbox"
+    role="switch"
+    class="hd-switch"
+    {% if checked %}checked{% endif %}
+    {{ attrs | safe }}
+  />
+</div>
+{%- endmacro %}
+
+{% macro hd_dialog(id, title, description="") -%}
+<dialog id="{{ id }}" class="hd-dialog" aria-labelledby="{{ id }}-title">
+  <div class="hd-card-header">
+    <div class="hd-between">
+      <h2 id="{{ id }}-title" class="hd-card-title" style="font-size: 1rem;">{{ title }}</h2>
+      <button
+        type="button"
+        class="hd-btn hd-btn-ghost hd-btn-icon"
+        onclick="HDesign.closeDialog('{{ id }}')"
+        aria-label="Fechar diálogo"
+        style="width:2rem;height:2rem;"
+      >&times;</button>
+    </div>
+    {% if description %}<p class="hd-card-desc">{{ description }}</p>{% endif %}
+  </div>
+  <div class="hd-card-content">
+    {{ caller() }}
+  </div>
+</dialog>
+{%- endmacro %}
+
+{% macro hd_card(title="", description="", badge="", badge_variant="neutral", class_name="") -%}
+<div class="hd-card{% if class_name %} {{ class_name }}{% endif %}">
+  {% if title or description or badge %}
+  <div class="hd-card-header">
+    <div class="hd-between">
+      {% if title %}<h2 class="hd-card-title">{{ title }}</h2>{% endif %}
+      {% if badge %}{{ hd_badge(badge, variant=badge_variant) }}{% endif %}
+    </div>
+    {% if description %}<p class="hd-card-desc">{{ description }}</p>{% endif %}
+  </div>
+  {% endif %}
+  <div class="hd-card-content">
+    {{ caller() }}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro hd_avatar(name, src="", size="md") -%}
+{% set parts = name.strip().split() %}
+{% set initials = (parts[0][0] ~ (parts[1][0] if parts|length > 1 else '')) | upper %}
+<span class="hd-avatar hd-avatar-{{ size }}" title="{{ name }}">
+  {% if src %}
+    <img src="{{ src }}" alt="{{ name }}" loading="lazy" />
+  {% else %}
+    <span aria-hidden="true">{{ initials }}</span>
+  {% endif %}
+</span>
+{%- endmacro %}
+
+{% macro hd_media_card(
+  title,
+  image_url="",
+  image_alt="",
+  subtitle="",
+  description="",
+  badge="",
+  badge_variant="accent",
+  price="",
+  meta="",
+  action_label="",
+  action_variant="primary",
+  action_href="",
+  action_attrs="",
+  fallback_text="",
+  members=[]
+) -%}
+<article class="hd-media-card">
+  <div class="hd-media-cover">
+    {% if image_url %}
+      <img src="{{ image_url }}" alt="{{ image_alt or title }}" loading="lazy" />
+    {% else %}
+      <div class="hd-media-cover-fallback" aria-hidden="true">
+        {{ fallback_text or (title[:2] | upper) }}
+      </div>
+    {% endif %}
+    {% if badge %}
+      <div class="hd-media-cover-badge">
+        {{ hd_badge(badge, variant=badge_variant) }}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="hd-media-body">
+    <div>
+      <h3 class="hd-media-title">{{ title }}</h3>
+      {% if subtitle %}
+        <p class="hd-text-xs hd-subtle" style="margin-top: 2px;">{{ subtitle }}</p>
+      {% endif %}
+    </div>
+    {% if description %}
+      <p class="hd-media-desc">{{ description }}</p>
+    {% endif %}
+  </div>
+
+  {% if price or meta or action_label or members %}
+  <div class="hd-media-footer">
+    <div class="hd-row" style="gap: 0.5rem;">
+      {% if price %}
+        <span class="hd-media-price">{{ price }}</span>
+      {% elif members %}
+        <div class="hd-avatar-group">
+          {% for member in members[:3] %}
+            {{ hd_avatar(member.name, src=member.get('src', ''), size='sm') }}
+          {% endfor %}
+        </div>
+        {% if meta %}<span class="hd-text-xs hd-muted">{{ meta }}</span>{% endif %}
+      {% elif meta %}
+        <span class="hd-text-xs hd-muted">{{ meta }}</span>
+      {% endif %}
+    </div>
+
+    {% if action_label %}
+      {% if action_href %}
+        <a href="{{ action_href }}" class="hd-btn hd-btn-{{ action_variant }} hd-btn-sm" {{ action_attrs | safe }}>
+          {{ action_label }}
+        </a>
+      {% else %}
+        {{ hd_button(action_label, variant=action_variant, size="sm", attrs=action_attrs) }}
+      {% endif %}
+    {% endif %}
+  </div>
+  {% endif %}
+</article>
+{%- endmacro %}
+
+{% macro hd_stat_card(label, value, delta="", delta_variant="success") -%}
+<div class="hd-stat">
+  <div class="hd-between">
+    <span class="hd-stat-label">{{ label }}</span>
+    {% if delta %}{{ hd_badge(delta, variant=delta_variant) }}{% endif %}
+  </div>
+  <span class="hd-stat-value">{{ value }}</span>
+</div>
+{%- endmacro %}
+
+{% macro hd_alert(title, description="", variant="info") -%}
+<div class="hd-alert hd-alert-{{ variant }}" role="{{ 'alert' if variant in ['danger', 'warning'] else 'status' }}">
+  <div>
+    <div class="hd-alert-title">{{ title }}</div>
+    {% if description %}<p class="hd-alert-desc">{{ description }}</p>{% endif %}
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro hd_empty_state(title, description="", action_label="", action_attrs="") -%}
+<div class="hd-empty">
+  <h3 class="hd-empty-title">{{ title }}</h3>
+  {% if description %}<p class="hd-empty-desc">{{ description }}</p>{% endif %}
+  {% if action_label %}
+    <div style="margin-top: 0.5rem;">
+      {{ hd_button(action_label, variant="secondary", size="sm", attrs=action_attrs) }}
+    </div>
+  {% endif %}
+</div>
+{%- endmacro %}
+
+{% macro hd_skeleton(height="1rem", width="100%", circle=false) -%}
+<span
+  class="hd-skeleton{% if circle %} hd-skeleton-circle{% endif %}"
+  style="height: {{ height }}; width: {{ width }};"
+  aria-hidden="true"
+></span>
+{%- endmacro %}
+
+{% macro hd_theme_toggle() -%}
+<button
+  type="button"
+  class="hd-btn hd-btn-outline hd-btn-icon"
+  onclick="HDesign.toggleTheme()"
+  aria-label="Alternar tema claro e escuro"
+>
+  <svg class="hd-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path><path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path><path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+  <svg class="hd-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+</button>
+{%- endmacro %}
+
+{% macro hd_navbar(brand="HDesign", href="/", badge="", links=[], show_theme_toggle=true) -%}
+<header class="hd-header">
+  <div class="hd-container hd-header-inner">
+    <a href="{{ href }}" class="hd-brand">
+      <span class="hd-brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </span>
+      <span>{{ brand }}</span>
+      {% if badge %}{{ hd_badge(badge, variant="neutral", class_name="hd-hide-sm") }}{% endif %}
+    </a>
+
+    {% if caller is defined %}
+      {{ caller() }}
+    {% elif links %}
+      <nav class="hd-nav-links" aria-label="Navegação principal">
+        {% for link in links %}
+          <a
+            href="{{ link.href }}"
+            class="hd-nav-link"
+            {% if link.get('active') %}aria-current="page"{% endif %}
+          >{{ link.label }}</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+
+    {% if show_theme_toggle %}
+      {{ hd_theme_toggle() }}
+    {% endif %}
+  </div>
+</header>
+{%- endmacro %}

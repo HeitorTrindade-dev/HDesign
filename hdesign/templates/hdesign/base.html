@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}HDesign{% endblock %}</title>
+    <script>
+      try {
+        if (localStorage.getItem("hdesign-theme") === "light") {
+          document.documentElement.classList.remove("dark");
+          document.documentElement.classList.add("light");
+        }
+      } catch (_) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{{ hdesign_static }}/tokens.css" />
+    <link rel="stylesheet" href="{{ hdesign_static }}/hdesign.css" />
+    <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+    <script src="{{ hdesign_static }}/hdesign.js" defer></script>
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <a href="#hd-main" class="hd-skip-link">Pular para o conteúdo</a>
+    {% block header %}{% endblock %}
+
+    <main id="hd-main" class="hd-container hd-main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <div id="hd-toast-container" class="hd-toast-container" aria-live="polite" aria-label="Notificações"></div>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
