@@ -4,4 +4,5 @@ recursive-include hdesign/static *
 recursive-include hdesign/templates *
 prune demo
 prune design-system
+prune docs
 prune tests

@@ -1,8 +1,28 @@
+![HDesign — Design System Python + Jinja2 + HTMX](docs/images/cover.png)
+
 # HDesign
 
 Design System minimalista (Dark-first + Light mode) em **CSS puro + Macros Jinja2 + HTMX embutido offline** para projetos Python (**FastAPI** e **Flask**).
 
 Zero Node.js, zero build step de front-end, zero dependência de CDN para HTMX.
+
+## Capturas de tela
+
+### Light & Dark Mode lado a lado
+
+![HDesign — Light e Dark Mode](docs/images/light-dark-split.png)
+
+### Tema Claro (Light mode)
+
+![HDesign — Vitrine em Tema Claro](docs/images/demo-light.png)
+
+![HDesign — Componentes em Tema Claro](docs/images/components-light.png)
+
+### Tema Escuro (Dark mode)
+
+![HDesign — Vitrine em Tema Escuro](docs/images/demo-dark.png)
+
+![HDesign — CRUD HTMX em Tema Escuro](docs/images/crud-dark.png)
 
 ## Instalação
 
